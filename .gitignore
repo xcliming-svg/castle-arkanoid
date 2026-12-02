@@ -1,0 +1,15 @@
+# Godot generated files
+.godot/
+.import/
+*.translation
+# Local builds and machine-specific files
+/build/
+.DS_Store
+Thumbs.db
+
+# Local reference only: third-party assets must not enter the public repository.
+/demo/
+/다운로드.png
+/.tools/
+.env
+.env.*
