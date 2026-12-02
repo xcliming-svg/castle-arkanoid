@@ -1,14 +1,13 @@
 name: Build and deploy Godot Web
 on:
   push:
-    branches: [main]
+  pull_request:
+    branches: [devel, main]
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: pages
+  group: build-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 env:
   GODOT_VERSION: "4.7.2"
@@ -17,7 +16,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/configure-pages@v5
+      - name: Check integration branch
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          SOURCE_BRANCH: ${{ github.head_ref }}
+          SOURCE_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: test "$SOURCE_BRANCH" = devel && test "$SOURCE_REPO" = "$GITHUB_REPOSITORY"
+      - name: Check reference exclusions
+        run: |
+          test -z "$(git ls-files -- demo/)"
+          git check-ignore -q demo/index.html
       - name: Install Godot
         shell: bash
         run: |
@@ -30,12 +38,12 @@ jobs:
           mkdir -p "$HOME/.local/bin"
           install -m 755 "$RUNNER_TEMP/godot/Godot_v${tag}_linux.x86_64" "$HOME/.local/bin/godot"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - name: Cache Web export templates
+      - name: Cache Web and Windows export templates
         id: templates
         uses: actions/cache@v4
         with:
           path: ~/.local/share/godot/export_templates
-          key: godot-web-templates-${{ env.GODOT_VERSION }}-stable
+          key: godot-web-windows-templates-${{ env.GODOT_VERSION }}-stable
       - name: Install export templates
         if: steps.templates.outputs.cache-hit != 'true'
         shell: bash
@@ -46,16 +54,18 @@ jobs:
           curl -fL --retry 3 "$base/Godot_v${tag}_export_templates.tpz" -o "$RUNNER_TEMP/templates.tpz"
           target="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
           mkdir -p "$target"
-          unzip -jo "$RUNNER_TEMP/templates.tpz" "templates/web*" -d "$target"
+          unzip -jo "$RUNNER_TEMP/templates.tpz" "templates/web*" "templates/windows_release_x86_64*.exe" -d "$target"
       - name: Import and smoke test
         shell: bash
         run: |
           set -euo pipefail
           godot --version
-          godot --headless --path . --import
+          godot --headless --path . --import 2>&1 | tee "$RUNNER_TEMP/import.log"
+          timeout 60 godot --headless --path . tests/framework_test.tscn 2>&1 | tee "$RUNNER_TEMP/framework.log"
+          grep -Eq "FRAMEWORK_QA checks=[0-9]+ failures=0" "$RUNNER_TEMP/framework.log"
           godot --headless --path . --quit-after 10 2>&1 | tee "$RUNNER_TEMP/smoke.log"
           grep -q CASTLE_ARKANOID_READY "$RUNNER_TEMP/smoke.log"
-          if grep -Eq "SCRIPT ERROR:|^ERROR:" "$RUNNER_TEMP/smoke.log"; then exit 1; fi
+          if grep -Eq "SCRIPT ERROR:|^ERROR:|instances were leaked" "$RUNNER_TEMP/"{import,framework,smoke}.log; then exit 1; fi
       - name: Export Web
         shell: bash
         run: |
@@ -65,11 +75,46 @@ jobs:
           test -s "$RUNNER_TEMP/castle-web/index.html"
           test -s "$RUNNER_TEMP/castle-web/index.wasm"
           test -s "$RUNNER_TEMP/castle-web/index.pck"
+          godot --headless --main-pack "$RUNNER_TEMP/castle-web/index.pck" --quit-after 10 2>&1 | tee "$RUNNER_TEMP/pack.log"
+          grep -q CASTLE_ARKANOID_READY "$RUNNER_TEMP/pack.log"
+          if grep -Eq "SCRIPT ERROR:|^ERROR:" "$RUNNER_TEMP/pack.log"; then exit 1; fi
+      - name: Export Windows
+        run: |
+          mkdir -p "$RUNNER_TEMP/castle-windows"
+          godot --headless --path . --export-release "Windows Desktop" "$RUNNER_TEMP/castle-windows/CastleArkanoid.exe"
+          test -s "$RUNNER_TEMP/castle-windows/CastleArkanoid.exe"
+          test -s "$RUNNER_TEMP/castle-windows/CastleArkanoid.pck"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: castle-windows
+          path: ${{ runner.temp }}/castle-windows
       - uses: actions/upload-pages-artifact@v4
         with:
           path: ${{ runner.temp }}/castle-web
-  deploy:
+  windows-smoke:
     needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: castle-windows
+          path: game
+      - name: Run exported game
+        shell: pwsh
+        working-directory: game
+        run: |
+          $game = Start-Process .\CastleArkanoid.exe -ArgumentList '--headless --quit-after 12 --log-file smoke.log' -PassThru
+          if (-not $game.WaitForExit(60000)) { $game.Kill(); throw 'Game timed out' }
+          $log = Get-Content smoke.log -Raw
+          Write-Output $log
+          if ($game.ExitCode -ne 0 -or $log -notmatch 'CASTLE_ARKANOID_READY' -or $log -match 'SCRIPT ERROR:|(?m)^ERROR:') { throw 'Windows smoke failed' }
+  deploy:
+    if: github.ref == 'refs/heads/devel' && github.event_name != 'pull_request'
+    needs: [build, windows-smoke]
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     environment:
       name: github-pages
