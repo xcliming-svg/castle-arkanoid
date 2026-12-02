@@ -1,0 +1,112 @@
+msgid ""
+msgstr ""
+"Language: ko\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "TITLE"
+msgstr "캐슬 알카노이드"
+
+msgid "START"
+msgstr "시작"
+
+msgid "MENU"
+msgstr "메인 메뉴"
+
+msgid "NEW"
+msgstr "새 게임"
+
+msgid "CONTINUE"
+msgstr "이어하기"
+
+msgid "SETTINGS"
+msgstr "설정"
+
+msgid "EXIT"
+msgstr "종료"
+
+msgid "ARENA"
+msgstr "전투장"
+
+msgid "TREE"
+msgstr "스킬 트리"
+
+msgid "SUCCESS"
+msgstr "게임 성공"
+
+msgid "FAILURE"
+msgstr "게임 실패"
+
+msgid "TO_MENU"
+msgstr "메인 메뉴로"
+
+msgid "PAUSE"
+msgstr "일시정지"
+
+msgid "RESUME"
+msgstr "게임 재개"
+
+msgid "BACK"
+msgstr "돌아가기"
+
+msgid "TEST_CONTROLS"
+msgstr "흐름 검증용 조작"
+
+msgid "TEST_TREE"
+msgstr "검증 · 스킬 트리로"
+
+msgid "TEST_ARENA"
+msgstr "검증 · 다음 전투장으로"
+
+msgid "TEST_SUCCESS"
+msgstr "검증 · 성공 결과"
+
+msgid "TEST_FAILURE"
+msgstr "검증 · 실패 결과"
+
+msgid "TEST_SAVE"
+msgstr "검증 · 체크포인트 저장"
+
+msgid "FULLSCREEN"
+msgstr "전체 화면"
+
+msgid "LANG_KO"
+msgstr "한국어"
+
+msgid "BUS_MASTER"
+msgstr "전체"
+
+msgid "BUS_BGM"
+msgstr "배경음"
+
+msgid "BUS_SFX"
+msgstr "효과음"
+
+msgid "BUS_UI"
+msgstr "메뉴음"
+
+msgid "MUTE"
+msgstr "음소거"
+
+msgid "APPLY"
+msgstr "적용 및 저장"
+
+msgid "SAVED"
+msgstr "저장했습니다."
+
+msgid "STORE_RECOVERED"
+msgstr "손상된 파일이 있어 정상 사본을 사용합니다."
+
+msgid "STORE_VERSION"
+msgstr "이 파일은 다른 저장 버전을 사용합니다. 호환 버전에서 열어 주세요."
+
+msgid "STORE_CORRUPT"
+msgstr "저장 파일을 읽을 수 없습니다. 정상 사본을 복구해 주세요."
+
+msgid "STORE_IO"
+msgstr "저장소를 사용할 수 없습니다. 접근 권한과 저장 공간을 확인해 주세요."
+
+msgid "WEB_EXIT"
+msgstr "게임을 종료하려면 브라우저 탭을 닫아 주세요."
+
+msgid "MESSAGE_MISSING"
+msgstr "표시할 문구가 없습니다."

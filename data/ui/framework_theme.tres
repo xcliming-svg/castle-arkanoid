@@ -1,0 +1,55 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://data/ui/korean_font.tres" id="font"]
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+bg_color = Color(0.095, 0.14, 0.17, 1)
+border_width_top = 2
+border_color = Color(0.76, 0.66, 0.44, 1)
+content_margin_left = 22.0
+content_margin_right = 22.0
+content_margin_top = 18.0
+content_margin_bottom = 18.0
+
+[sub_resource type="StyleBoxFlat" id="normal"]
+bg_color = Color(0.16, 0.23, 0.26, 1)
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="hover"]
+bg_color = Color(0.22, 0.32, 0.34, 1)
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="pressed"]
+bg_color = Color(0.32, 0.30, 0.22, 1)
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="focus"]
+draw_center = false
+border_width_left = 2
+border_width_right = 2
+border_width_top = 2
+border_width_bottom = 2
+border_color = Color(0.90, 0.79, 0.55, 1)
+
+[resource]
+default_font = ExtResource("font")
+default_font_size = 17
+PanelContainer/styles/panel = SubResource("panel")
+Button/styles/normal = SubResource("normal")
+Button/styles/hover = SubResource("hover")
+Button/styles/pressed = SubResource("pressed")
+Button/styles/focus = SubResource("focus")
+Button/styles/disabled = SubResource("normal")
+Button/colors/font_disabled_color = Color(0.55, 0.60, 0.62, 1)
+VBoxContainer/constants/separation = 8
+HBoxContainer/constants/separation = 8
+Heading/base_type = &"Label"
+Heading/font_sizes/font_size = 26
+Heading/colors/font_color = Color(0.95, 0.86, 0.65, 1)
+Caption/base_type = &"Label"
+Caption/font_sizes/font_size = 14
