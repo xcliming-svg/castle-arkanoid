@@ -21,10 +21,13 @@ var _input_frame: int = -1
 var _focus_before_modal: Control
 var _startup_notice: StringName
 @onready var _page_host: CenterContainer = $Interface/Page
+@onready var _preview_controls: Button = $Interface/PreviewControls
 @onready var _shade: ColorRect = $Overlay/Shade
 @onready var audio: AudioService = $Audio
 
 func _ready() -> void:
+	_preview_controls.text = GameText.get_text(&"TEST_CONTROLS")
+	_preview_controls.toggled.connect(_show_preview_controls)
 	var entry := preferences.read()
 	settings = entry.data if entry.usable() else GameSettings.defaults()
 	GameSettings.apply(settings, audio, false)
@@ -118,12 +121,21 @@ func _show(next: Screen) -> void:
 			page.add_action(&"EXIT", quit_game)
 			page.notice(_notice_for(entry.status))
 		Screen.ARENA, Screen.TREE:
-			FlowControls.populate(page, screen == Screen.ARENA, advance, finish, save_test_checkpoint)
+			FlowControls.populate(page, battlefield, advance, finish, save_test_checkpoint)
 			page.add_action(&"PAUSE", open_pause)
 		Screen.SUCCESS, Screen.FAILURE:
 			audio.stop_music()
 			page.add_action(&"TO_MENU", enter_menu)
-	page.focus_action()
+	_preview_controls.visible = screen == Screen.ARENA
+	_preview_controls.set_pressed_no_signal(false)
+	_show_preview_controls(false)
+
+func _show_preview_controls(expanded: bool) -> void:
+	_page_host.visible = screen != Screen.ARENA or expanded
+	if _page_host.visible:
+		page.focus_action()
+	else:
+		_preview_controls.grab_focus()
 
 func _remove(node: Node) -> void:
 	if node != null:
@@ -156,6 +168,7 @@ func _show_modal(next: Modal) -> void:
 	if modal == Modal.NONE:
 		_focus_before_modal = get_viewport().gui_get_focus_owner()
 		_page_host.hide()
+		_preview_controls.hide()
 	_remove(dialog)
 	modal = next
 	get_tree().paused = session != null
@@ -183,7 +196,8 @@ func _dismiss() -> void:
 	modal = Modal.NONE
 	get_tree().paused = false
 	_shade.hide()
-	_page_host.show()
+	_preview_controls.visible = screen == Screen.ARENA
+	_page_host.visible = screen != Screen.ARENA or _preview_controls.button_pressed
 	if is_instance_valid(_focus_before_modal):
 		_focus_before_modal.grab_focus()
 	else:

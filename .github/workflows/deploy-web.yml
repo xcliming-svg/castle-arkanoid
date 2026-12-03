@@ -63,9 +63,11 @@ jobs:
           godot --headless --path . --import 2>&1 | tee "$RUNNER_TEMP/import.log"
           timeout 60 godot --headless --path . tests/framework_test.tscn 2>&1 | tee "$RUNNER_TEMP/framework.log"
           grep -Eq "FRAMEWORK_QA checks=[0-9]+ failures=0" "$RUNNER_TEMP/framework.log"
+          timeout 60 godot --headless --path . tests/arena_environment_test.tscn 2>&1 | tee "$RUNNER_TEMP/arena.log"
+          grep -Eq "ARENA_QA checks=[0-9]+ failures=0" "$RUNNER_TEMP/arena.log"
           godot --headless --path . --quit-after 10 2>&1 | tee "$RUNNER_TEMP/smoke.log"
           grep -q CASTLE_ARKANOID_READY "$RUNNER_TEMP/smoke.log"
-          if grep -Eq "SCRIPT ERROR:|^ERROR:|instances were leaked" "$RUNNER_TEMP/"{import,framework,smoke}.log; then exit 1; fi
+          if grep -Eq "SCRIPT ERROR:|^ERROR:|instances were leaked" "$RUNNER_TEMP/"{import,framework,arena,smoke}.log; then exit 1; fi
       - name: Export Web
         shell: bash
         run: |

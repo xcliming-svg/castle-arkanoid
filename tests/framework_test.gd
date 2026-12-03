@@ -41,6 +41,8 @@ func _tick() -> void:
 	await get_tree().process_frame
 
 func _click(panel: MenuPanel, key: String) -> void:
+	if panel == app.page and not panel.is_visible_in_tree() and app.screen == CastleApp.Screen.ARENA:
+		(app.get_node("Interface/PreviewControls") as Button).button_pressed = true
 	var button := panel.items.get_node_or_null(key) as Button
 	_check(button != null and not button.disabled, "active button " + key)
 	if button != null and not button.disabled:
@@ -123,6 +125,10 @@ func _flow() -> void:
 	_check(app.screen == CastleApp.Screen.ARENA, "duplicate transition blocked")
 	await _tick()
 	var original_arena := app.battlefield.get_instance_id()
+	await _click(app.page, "TEST_SEASON")
+	await _click(app.page, "TEST_PILLAR")
+	await _click(app.page, "TEST_STONES")
+	_check(app.battlefield.season == "summer" and app.battlefield.pillar == 2 and not app.battlefield.ground.show_stones, "preview controls reach the live arena")
 	app.battlefield.field_size = Vector2(760, 500)
 	await _tick()
 	var center := app.battlefield.viewport_to_field(Arena.FIELD_VIEW.get_center())

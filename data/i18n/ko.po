@@ -110,3 +110,12 @@ msgstr "게임을 종료하려면 브라우저 탭을 닫아 주세요."
 
 msgid "MESSAGE_MISSING"
 msgstr "표시할 문구가 없습니다."
+
+msgid "TEST_SEASON"
+msgstr "다음 전장 배경"
+
+msgid "TEST_PILLAR"
+msgstr "다음 성"
+
+msgid "TEST_STONES"
+msgstr "돌 표시"

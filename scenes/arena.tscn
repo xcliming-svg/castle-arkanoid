@@ -1,13 +1,39 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/arena.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/environment/arena_ground.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/environment/world_shadow_layer.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/environment/arena_castle.gd" id="4"]
 
 [node name="Arena" type="Node2D"]
 process_mode = 1
+texture_filter = 1
 script = ExtResource("1")
+
+[node name="Backdrop" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Letterbox" type="ColorRect" parent="Backdrop"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.0470588, 0.054902, 0.0784314, 1)
+
+[node name="Ground" type="Node2D" parent="."]
+z_index = -2
+script = ExtResource("2")
+
+[node name="Shadows" type="Sprite2D" parent="."]
+z_index = -1
+script = ExtResource("3")
 
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true
 z_index = 1
+
+[node name="Castle" type="Sprite2D" parent="."]
+centered = false
+z_index = 2
+script = ExtResource("4")
 
 [node name="Camera2D" type="Camera2D" parent="."]

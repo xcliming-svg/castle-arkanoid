@@ -1,0 +1,11 @@
+Medieval Kingdoms — Side-Scroller Tileset
+Artist and publisher: SakPix
+https://sakpix.itch.io/medieval-kingdoms-side-scroller-tileset
+
+Castle Arkanoid uses selected regions of sheets 1 (Terrain & Cobblestone
+Ground), 3 (Castles & Royal Architecture) and 9 (Nature, Forest Edges &
+Farmland). The four prepared grounds and castle component atlas are
+derived game artwork. The publisher advertises commercial game use.
+The project owner confirmed permission to distribute these five game
+resources in this public GitHub repository and its Pages game build.
+This notice does not grant third parties a separate asset license.
